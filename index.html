@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Past Participle Treasure Hunter</title>
+
+    <style>
+      body {
+        background-image: url("assets/background.png");
+        background-size: cover;
+        background-position: center;
+        background-color: #002b36;
+        color: #eee8d5;
+        font-family: "Comic Sans MS", "Comic Sans", cursive;
+        text-align: center;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .page {
+        background: rgba(0, 43, 54, 0.9);
+        padding: 30px;
+        border: 4px solid #586e75;
+        width: 90%;
+        max-width: 800px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      #japanese-text {
+        font-size: 30px;
+        color: #b58900;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      #question-text {
+        font-size: 50px;
+        line-height: 1.1;
+        margin: 10px 0;
+        color: #fff;
+      }
+      #score-board {
+        font-size: 1.5rem;
+        color: #b58900;
+        margin-bottom: 10px;
+        font-weight: bold;
+      }
+
+      .tnt-timer {
+        background-image: url("assets/tnt.png");
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-color: transparent;
+        color: white;
+        font-weight: bold;
+        width: 150px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px auto;
+        font-size: 2rem;
+      }
+
+      .chest-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+        justify-items: center;
+      }
+      .chest-btn {
+        width: 120px;
+        height: 120px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        border: none;
+        cursor: pointer;
+        background-color: transparent;
+      }
+
+      button {
+        background: #268bd2;
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        cursor: pointer;
+        margin-top: 10px;
+        font-size: 1.2rem;
+        font-family: "Comic Sans MS", "Comic Sans", cursive;
+      }
+      .btn-quit {
+        background: #dc322f;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="page-start" class="page">
+      <h1 style="font-size: 60px">VERBS <br /></h1>
+      <button onclick="showPage('page-rules')">HOW TO PLAY</button><br />
+      <button
+        onclick="
+          initGame('normal', 20);
+          showPage('page-quiz');
+        "
+      >
+        PLAY</button
+      ><br />
+      <button
+        style="background: #859900"
+        onclick="
+          initGame('extra', 20);
+          showPage('page-quiz');
+        "
+      >
+        EXTRA CHALLENGE
+      </button>
+    </div>
+
+    <div id="page-rules" class="page hidden">
+      <h2>RULES</h2>
+      <p>
+        Answer correctly to open a chest! <br />正しく答えて、宝箱を開けよう！
+      </p>
+      <button onclick="showPage('page-start')">BACK</button>
+    </div>
+
+    <div id="page-quiz" class="page hidden">
+      <div id="score-board">
+        Question: <span id="q-current">1</span> / <span id="q-total">20</span>
+      </div>
+      <div class="tnt-timer"><span id="timer-val">60</span></div>
+      <div id="japanese-text"></div>
+      <div id="question-text"></div>
+      <button id="btn-reveal" onclick="revealAnswer(false)">
+        REVEAL ANSWER
+      </button>
+      <div id="answer-section" class="hidden">
+        <h1 id="answer-text" style="color: red; font-size: 3rem"></h1>
+        <button id="btn-win" onclick="showPage('page-chest')">
+          CHOOSE A CHEST
+        </button>
+        <button id="btn-next" class="hidden" onclick="checkGameOver()">
+          NEXT QUESTION
+        </button>
+      </div>
+      <br /><button class="btn-quit" onclick="quitGame()">QUIT GAME</button>
+    </div>
+
+    <div id="page-chest" class="page hidden">
+      <h2>CHOOSE A CHEST</h2>
+      <div class="chest-grid">
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/red.png&quot;)"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/blue.png&quot;)"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/yellow.png&quot;)"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/green.png&quot;)"
+          onclick="win()"
+        ></button>
+      </div>
+    </div>
+
+    <div id="page-reward" class="page hidden">
+      <h2 id="win-text" style="font-size: 2.5rem">YOU WON!</h2>
+      <div
+        id="win-icon"
+        style="
+          width: 200px;
+          height: 200px;
+          background-size: contain;
+          background-repeat: no-repeat;
+          margin: 0 auto;
+        "
+      ></div>
+      <p id="reward-desc" style="font-size: 1.5rem; margin: 20px"></p>
+      <button onclick="checkGameOver()">NEXT QUESTION</button>
+    </div>
+
+    <div id="page-end" class="page hidden">
+      <h1 id="end-title" style="font-size: 3rem">GAME OVER</h1>
+      <p id="end-msg">Thanks for playing!</p>
+      <button onclick="showPage('page-start')">RESTART</button>
+    </div>
+
+    <script>
+      // Audio Setup
+      const bgMusic = new Audio("assets/bg_music.mp3");
+      const chestSound = new Audio("assets/chest_sound.mp3");
+      const tickSound = new Audio("assets/tick_sound.mp3");
+      const timeoutSound = new Audio("assets/timeout_sound.mp3");
+      // const winSound = new Audio("assets/win_sound.mp3");
+      const revealSound = new Audio("assets/reveal_sound.mp3"); // Ensure this file exists
+      bgMusic.loop = true;
+
+      // --- DATA (Keep this inside the script!) ---
+      const questions = [
+        { j: "すき", qNormal: "好き", qExtra: "好き", a: "LIKE" },
+        { j: "ほしい", qNormal: "欲しい", qExtra: "欲しい", a: "WANT" },
+        { j: "もつ", qNormal: "持つ", qExtra: "持つ", a: "HAVE" },
+        { j: "する", qNormal: "する", qExtra: "する", a: "PLAY" },
+        { j: "つづる", qNormal: "綴る", qExtra: "綴る", a: "SPELL" },
+        { j: "きく", qNormal: "聞く", qExtra: "聞く", a: "LISTEN" },
+        { j: "あるく", qNormal: "歩く", qExtra: "歩く", a: "WALK" },
+        { j: "はしる", qNormal: "走る", qExtra: "走る", a: "RUN" },
+        { j: "おどる", qNormal: "踊る", qExtra: "踊る", a: "DANCE" },
+        { j: "とぶ", qNormal: "跳ぶ", qExtra: "跳ぶ", a: "JUMP" },
+        {
+          j: "つかまえる",
+          qNormal: "捕まえる",
+          qExtra: "捕まえる",
+          a: "CATCH",
+        },
+        { j: "およぐ", qNormal: "泳ぐ", qExtra: "泳ぐ", a: "SWIM" },
+        { j: "とぶ", qNormal: "飛ぶ", qExtra: "飛ぶ", a: "FLY" },
+        { j: "うたう", qNormal: "歌う", qExtra: "歌う", a: "SING" },
+        {
+          j: "りょうりする",
+          qNormal: "料理する",
+          qExtra: "料理する",
+          a: "COOK",
+        },
+        { j: "いく", qNormal: "行く", qExtra: "行く", a: "GO" },
+        { j: "まがる", qNormal: "曲がる", qExtra: "曲がる", a: "TURN" },
+        { j: "みる", qNormal: "見る", qExtra: "見る", a: "SEE" },
+        { j: "みる", qNormal: "見る", qExtra: "見る", a: "LOOK" },
+        { j: "のむ", qNormal: "飲む", qExtra: "飲む", a: "DRINK" },
+        { j: "たべる", qNormal: "食べる", qExtra: "食べる", a: "EAT" },
+        { j: "かう", qNormal: "買う", qExtra: "買う", a: "BUY" },
+        { j: "はなす", qNormal: "話す", qExtra: "話す", a: "SPEAK" },
+        { j: "すむ", qNormal: "住む", qExtra: "住む", a: "LIVE" },
+        { j: "つくる", qNormal: "作る", qExtra: "作る", a: "MAKE" },
+        { j: "きる", qNormal: "着る", qExtra: "着る", a: "WEAR" },
+        { j: "はなす", qNormal: "話す", qExtra: "話す", a: "TALK" },
+        { j: "みる", qNormal: "見る", qExtra: "見る", a: "WATCH" },
+        { j: "よむ", qNormal: "読む", qExtra: "読む", a: "READ" },
+        { j: "てつだう", qNormal: "手伝う", qExtra: "手伝う", a: "HELP" },
+        {
+          j: "れんしゅうする",
+          qNormal: "練習する",
+          qExtra: "練習する",
+          a: "PRACTICE",
+        },
+        {
+          j: "そうじする",
+          qNormal: "掃除する",
+          qExtra: "掃除する",
+          a: "CLEAN",
+        },
+        { j: "たのしむ", qNormal: "楽しむ", qExtra: "楽しむ", a: "ENJOY" },
+        { j: "おとずれる", qNormal: "訪れる", qExtra: "訪れる", a: "VISIT" },
+        { j: "のる", qNormal: "乗る", qExtra: "乗る", a: "RIDE" },
+        { j: "くる", qNormal: "来る", qExtra: "来る", a: "COME" },
+        { j: "える", qNormal: "得る", qExtra: "得る", a: "GET" },
+        { j: "ほぞんする", qNormal: "保存する", qExtra: "保存する", a: "SAVE" },
+        { j: "とまる", qNormal: "止まる", qExtra: "止まる", a: "STOP" },
+        {
+          j: "べんきょうする",
+          qNormal: "勉強する",
+          qExtra: "勉強する",
+          a: "STUDY",
+        },
+        { j: "さんかする", qNormal: "参加する", qExtra: "参加する", a: "JOIN" },
+        { j: "はたらく", qNormal: "働く", qExtra: "働く", a: "WORK" },
+      ];
+
+      const rewards = {
+        ROW: { img: "row.png", desc: "All row sits down" },
+        LINE: { img: "line.png", desc: "All column sits down" },
+      };
+
+      let timer,
+        timeLeft = 60,
+        currentQCount = 1,
+        totalQuestions = 20,
+        currentMode = "normal",
+        currentPool = [];
+
+      function stopAllSounds() {
+        [bgMusic, chestSound, tickSound, timeoutSound].forEach((s) => {
+          s.pause();
+          s.currentTime = 0;
+        });
+      }
+
+      function initGame(mode, num) {
+        currentMode = mode;
+        totalQuestions = num;
+        currentQCount = 1;
+        currentPool = [...questions].sort(() => Math.random() - 0.5);
+        document.getElementById("q-total").innerText = totalQuestions;
+        document.getElementById("q-current").innerText = currentQCount;
+
+        // Start background music on user interaction
+        bgMusic.play().catch((e) => console.log("Music blocked:", e));
+        loadQuestion();
+      }
+
+      function win() {
+        chestSound.play().catch(() => {});
+        const keys = Object.keys(rewards);
+        const randomKey = keys[Math.floor(Math.random() * keys.length)];
+        const reward = rewards[randomKey];
+
+        document.getElementById("win-text").innerText = randomKey;
+        document.getElementById("win-icon").style.backgroundImage =
+          `url('assets/${reward.img}')`;
+        document.getElementById("reward-desc").innerHTML = reward.desc;
+
+        setTimeout(() => winSound.play().catch(() => {}), 500);
+        showPage("page-reward");
+      }
+
+      function quitGame() {
+        stopTimer();
+        stopAllSounds();
+        showPage("page-end");
+      }
+
+      function loadQuestion() {
+        const rand = currentPool.pop();
+        if (!rand) {
+          currentPool = [...questions].sort(() => Math.random() - 0.5);
+          loadQuestion();
+          return;
+        }
+        document.getElementById("japanese-text").innerText = rand.j;
+        document.getElementById("question-text").innerText =
+          currentMode === "extra" ? rand.qExtra : rand.qNormal;
+        document.getElementById("answer-text").innerText = rand.a;
+        document.getElementById("btn-reveal").classList.remove("hidden");
+        document.getElementById("answer-section").classList.add("hidden");
+      }
+
+      function startTimer() {
+        timeLeft = 60;
+        document.getElementById("timer-val").innerText = timeLeft;
+        clearInterval(timer);
+        timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById("timer-val").innerText = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            timeoutSound.play().catch(() => {});
+            revealAnswer(true);
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+      }
+
+      function revealAnswer(isTimeout) {
+        // 1. Stop the music when the reveal happens
+        pauseMusic();
+        // Play the sound only if it's NOT a timeout (player clicked the button)
+        if (!isTimeout) {
+          revealSound.play().catch(() => {});
+        }
+
+        stopTimer();
+        document.getElementById("btn-reveal").classList.add("hidden");
+        document.getElementById("answer-section").classList.remove("hidden");
+
+        const btnWin = document.getElementById("btn-win");
+        const btnNext = document.getElementById("btn-next");
+
+        if (isTimeout) {
+          btnWin.classList.add("hidden");
+          btnNext.classList.remove("hidden");
+        } else {
+          btnWin.classList.remove("hidden");
+          btnNext.classList.add("hidden");
+        }
+      }
+
+      function showPage(pageId) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.add("hidden"));
+        document.getElementById(pageId).classList.remove("hidden");
+        if (pageId === "page-quiz") startTimer();
+      }
+
+      function checkGameOver() {
+        if (currentQCount >= totalQuestions) {
+          quitGame();
+        } else {
+          currentQCount++;
+          document.getElementById("q-current").innerText = currentQCount;
+          loadQuestion();
+
+          // Resume the music when the next question starts
+          bgMusic.play().catch(() => {});
+
+          showPage("page-quiz");
+        }
+      }
+      function pauseMusic() {
+        bgMusic.pause();
+      }
+
+      function resumeMusic() {
+        // Only resume if you have a way to track the game is still active
+        bgMusic.play().catch(() => {});
+      }
+    </script>
+  </body>
+</html>
